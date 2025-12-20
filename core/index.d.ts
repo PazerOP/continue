@@ -1274,6 +1274,13 @@ export interface TabAutocompleteOptions {
   experimental_includeRecentlyEditedRanges: boolean | number;
   experimental_includeDiff: boolean | number;
   experimental_enableStaticContextualization: boolean;
+  /**
+   * Disables postprocessing filters that may incorrectly reject valid completions.
+   * Useful for models like Instinct that use diff-style completions where the first
+   * line is context that matches the line above the cursor.
+   * When true, disables 'rewritesLineAbove' and 'isExtremeRepetition' checks.
+   */
+  disableCompletionFiltering?: boolean;
 }
 
 export interface StdioOptions {

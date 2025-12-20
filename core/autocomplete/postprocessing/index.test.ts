@@ -116,3 +116,107 @@ describe("postprocessCompletion - removeBackticks", () => {
     expect(result).toBe("const x = 5; // end```");
   });
 });
+
+describe("postprocessCompletion - disableCompletionFiltering", () => {
+  const mockLLM = { model: "test-model" } as any;
+  const mockLLMWithFilteringDisabled = {
+    model: "test-model",
+    autocompleteOptions: { disableCompletionFiltering: true },
+  } as any;
+
+  describe("rewritesLineAbove check", () => {
+    it("should filter out completion that rewrites line above by default", () => {
+      const prefix = "function hello() {\n  return 'world';\n";
+      const completion = "  return 'world';"; // Very similar to line above
+      const result = postprocessCompletion({
+        completion,
+        llm: mockLLM,
+        prefix,
+        suffix: "",
+      });
+      expect(result).toBeUndefined();
+    });
+
+    it("should NOT filter out completion that rewrites line above when disableCompletionFiltering is true", () => {
+      const prefix = "function hello() {\n  return 'world';\n";
+      const completion = "  return 'world';"; // Very similar to line above
+      const result = postprocessCompletion({
+        completion,
+        llm: mockLLMWithFilteringDisabled,
+        prefix,
+        suffix: "",
+      });
+      expect(result).toBe("  return 'world';");
+    });
+
+    it("should allow diff-style completions with context line when filtering is disabled", () => {
+      // This simulates Instinct-style diff completions where the first line is context
+      const prefix = "function greet(name) {\n  console.log('Hello');\n";
+      const completion = "  console.log('Hello');\n  console.log('Goodbye');";
+      // By default this gets filtered because first line matches
+      const defaultResult = postprocessCompletion({
+        completion,
+        llm: mockLLM,
+        prefix,
+        suffix: "",
+      });
+      // With filtering disabled, it should pass through
+      const filteredResult = postprocessCompletion({
+        completion,
+        llm: mockLLMWithFilteringDisabled,
+        prefix,
+        suffix: "",
+      });
+      expect(defaultResult).toBeUndefined();
+      expect(filteredResult).toBe(completion);
+    });
+  });
+
+  describe("isExtremeRepetition check", () => {
+    it("should filter out extremely repetitive completions by default", () => {
+      // Create a completion with extreme repetition (same pattern repeated many times)
+      const repeatedLine = "  console.log('test');";
+      const completion = Array(10).fill(repeatedLine).join("\n");
+      const result = postprocessCompletion({
+        completion,
+        llm: mockLLM,
+        prefix: "",
+        suffix: "",
+      });
+      expect(result).toBeUndefined();
+    });
+
+    it("should NOT filter out extremely repetitive completions when disableCompletionFiltering is true", () => {
+      const repeatedLine = "  console.log('test');";
+      const completion = Array(10).fill(repeatedLine).join("\n");
+      const result = postprocessCompletion({
+        completion,
+        llm: mockLLMWithFilteringDisabled,
+        prefix: "",
+        suffix: "",
+      });
+      expect(result).toBe(completion);
+    });
+
+    it("should allow completions with similar indentation when filtering is disabled", () => {
+      // This simulates a case where whitespace matching causes false positives
+      const completion = [
+        "    ",
+        "    const a = 1;",
+        "    const b = 2;",
+        "    const c = 3;",
+        "    const d = 4;",
+        "    const e = 5;",
+        "    const f = 6;",
+      ].join("\n");
+      // With filtering disabled, indentation patterns should not cause rejection
+      const result = postprocessCompletion({
+        completion,
+        llm: mockLLMWithFilteringDisabled,
+        prefix: "",
+        suffix: "",
+      });
+      expect(result).toBe(completion);
+    });
+  });
+});
