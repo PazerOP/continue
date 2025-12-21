@@ -100,6 +100,9 @@ export function postprocessCompletion({
   prefix: string;
   suffix: string;
 }): string | undefined {
+  const disableFiltering =
+    llm.autocompleteOptions?.disableCompletionFiltering ?? false;
+
   // Don't return empty
   if (isBlank(completion)) {
     return undefined;
@@ -111,12 +114,14 @@ export function postprocessCompletion({
   }
 
   // Dont return if it's just a repeat of the line above
-  if (rewritesLineAbove(completion, prefix)) {
+  // Skip this check if filtering is disabled (useful for diff-style completions like Instinct)
+  if (!disableFiltering && rewritesLineAbove(completion, prefix)) {
     return undefined;
   }
 
   // Filter out repetitions of many lines in a row
-  if (isExtremeRepetition(completion)) {
+  // Skip this check if filtering is disabled (can cause false positives with indentation)
+  if (!disableFiltering && isExtremeRepetition(completion)) {
     return undefined;
   }
 
