@@ -1,10 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { LLMInteraction } from "../../hooks/useLLMLog";
 import useLLMSummary from "../../hooks/useLLMSummary";
 import End from "./End";
 import ResultGroup from "./ResultGroup";
 import Start from "./Start";
 import StatusIcon from "./StatusIcon";
+import {
+  ClipboardDocumentIcon,
+  ClipboardDocumentCheckIcon,
+} from "@heroicons/react/24/outline";
 
 export interface DetailsProps {
   interaction: LLMInteraction;
@@ -51,6 +55,24 @@ export default function Details({ interaction }: DetailsProps) {
   const lastResult = useRef<any>(null);
   const summary = useLLMSummary(interaction);
   const [isAtBottom, setIsAtBottom] = useState(true);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyLogs = useCallback(async () => {
+    try {
+      // Flatten the results array for easier reading
+      const flatResults = interaction.results.flat();
+      const logData = {
+        start: interaction.start,
+        results: flatResults,
+        end: interaction.end,
+      };
+      await navigator.clipboard.writeText(JSON.stringify(logData, null, 2));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error("Failed to copy logs:", err);
+    }
+  }, [interaction]);
 
   // Handler to check if user is at the bottom
   function handleScroll() {
@@ -88,12 +110,31 @@ export default function Details({ interaction }: DetailsProps) {
   return (
     <div className="m-0 flex min-w-0 flex-1 shrink grow flex-col">
       <div className="shrink-0 text-base">
-        <div className="columns-3 gap-0 border-0 border-b-2 border-solid border-[color:var(--vscode-panel-border)] p-0">
-          <Cell label="Type" value={summary.type}></Cell>
-          <CustomCell>
-            Result: <StatusIcon interaction={interaction}></StatusIcon>
-            {summary.result}
-          </CustomCell>
+        <div className="flex items-center gap-0 border-0 border-b-2 border-solid border-[color:var(--vscode-panel-border)] p-0">
+          <div className="flex-1 columns-2 gap-0">
+            <Cell label="Type" value={summary.type}></Cell>
+            <CustomCell>
+              Result: <StatusIcon interaction={interaction}></StatusIcon>
+              {summary.result}
+            </CustomCell>
+          </div>
+          <button
+            onClick={handleCopyLogs}
+            className="mr-2 flex items-center gap-1 rounded px-2 py-1 text-xs hover:bg-[color:var(--vscode-toolbar-hoverBackground)]"
+            title="Copy logs as JSON"
+          >
+            {copied ? (
+              <>
+                <ClipboardDocumentCheckIcon className="h-4 w-4 text-green-500" />
+                <span className="text-green-500">Copied!</span>
+              </>
+            ) : (
+              <>
+                <ClipboardDocumentIcon className="h-4 w-4" />
+                <span>Copy Logs</span>
+              </>
+            )}
+          </button>
         </div>
         <div className="columns-3 gap-0 border-0 border-b-2 border-solid border-[color:var(--vscode-panel-border)] p-0">
           <Cell label="Prompt Tokens" value={summary.promptTokens}></Cell>
