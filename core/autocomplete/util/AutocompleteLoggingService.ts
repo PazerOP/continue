@@ -5,6 +5,17 @@ import { getUriFileExtension } from "../../util/uri";
 
 import { AutocompleteOutcome } from "./types";
 
+/**
+ * Reasons why a completion request was cancelled.
+ * Used for debugging and logging purposes.
+ */
+export type CancellationReason =
+  | "userAction" // User moved cursor, typed, or triggered a new request
+  | "newRequest" // A new completion request superseded this one
+  | "queueAbort" // Prefetch queue was explicitly aborted
+  | "windowChange" // Editor window or file changed
+  | "unknown"; // Fallback for unspecified reasons
+
 export class AutocompleteLoggingService {
   // Key is completionId
   private _abortControllers = new Map<string, AbortController>();
@@ -23,9 +34,14 @@ export class AutocompleteLoggingService {
     this._abortControllers.delete(completionId);
   }
 
-  public cancel() {
+  public cancel(reason: CancellationReason = "unknown") {
+    if (this._abortControllers.size > 0) {
+      console.log(
+        `Autocomplete request cancelled (reason: ${reason}, count: ${this._abortControllers.size})`,
+      );
+    }
     this._abortControllers.forEach((abortController, id) => {
-      abortController.abort();
+      abortController.abort(reason);
     });
     this._abortControllers.clear();
   }

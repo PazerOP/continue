@@ -15,7 +15,10 @@ import { getAllSnippetsWithoutRace } from "./snippets/index.js";
 import { renderPromptWithTokenLimit } from "./templating/index.js";
 import { GetLspDefinitionsFunction } from "./types.js";
 import { AutocompleteDebouncer } from "./util/AutocompleteDebouncer.js";
-import { AutocompleteLoggingService } from "./util/AutocompleteLoggingService.js";
+import {
+  AutocompleteLoggingService,
+  CancellationReason,
+} from "./util/AutocompleteLoggingService.js";
 import AutocompleteLruCache from "./util/AutocompleteLruCache.js";
 import { HelperVars } from "./util/HelperVars.js";
 import { AutocompleteInput, AutocompleteOutcome } from "./util/types.js";
@@ -112,8 +115,8 @@ export class CompletionProvider {
     }
   }
 
-  public cancel() {
-    this.loggingService.cancel();
+  public cancel(reason: CancellationReason = "unknown") {
+    this.loggingService.cancel(reason);
   }
 
   public accept(completionId: string) {

@@ -217,9 +217,9 @@ export class ContinueCompletionProvider
       }
 
       token.onCancellationRequested(() => {
-        abortController.abort();
+        abortController.abort("userAction");
         if (this.isNextEditActive) {
-          this.nextEditLoggingService.handleAbort(completionId);
+          this.nextEditLoggingService.handleAbort(completionId, "userAction");
         }
       });
 

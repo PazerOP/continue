@@ -387,12 +387,18 @@ export abstract class BaseLLM implements ILLM {
       return "success";
     } else {
       if (error === "cancel" || error?.name?.includes("AbortError")) {
+        // Extract reason from AbortError if available
+        const reason =
+          typeof error === "object" && error?.reason
+            ? String(error.reason)
+            : undefined;
         interaction?.logItem({
           kind: "cancel",
           promptTokens,
           generatedTokens,
           thinkingTokens,
           usage,
+          reason,
         });
         return "cancelled";
       } else {

@@ -110,7 +110,12 @@ export class PrefetchQueue {
 
   // Abort all operations
   abort(): void {
-    this.abortController.abort();
+    if (this.unprocessedQueue.length > 0 || this.processedQueue.length > 0) {
+      console.log(
+        `NextEdit prefetch queue aborted (reason: queueAbort, unprocessed: ${this.unprocessedQueue.length}, processed: ${this.processedQueue.length})`,
+      );
+    }
+    this.abortController.abort("queueAbort");
     this.clear();
 
     // Create a new AbortController for future operations

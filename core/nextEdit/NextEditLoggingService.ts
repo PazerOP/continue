@@ -1,6 +1,7 @@
 import { COUNT_COMPLETION_REJECTED_AFTER } from "../util/parameters";
 
 import { fetchwithRequestOptions } from "@continuedev/fetch";
+import { CancellationReason } from "../autocomplete/util/AutocompleteLoggingService";
 import { getControlPlaneEnvSync } from "../control-plane/env";
 import { DataLogger } from "../data/log";
 import { Telemetry } from "../util/posthog";
@@ -75,10 +76,15 @@ export class NextEditLoggingService {
     }
   }
 
-  public cancel() {
+  public cancel(reason: CancellationReason = "unknown") {
+    if (this._abortControllers.size > 0) {
+      console.log(
+        `NextEdit request cancelled (reason: ${reason}, count: ${this._abortControllers.size})`,
+      );
+    }
     this._abortControllers.forEach((abortController, completionId) => {
-      this.handleAbort(completionId);
-      abortController.abort();
+      this.handleAbort(completionId, reason);
+      abortController.abort(reason);
     });
     this._abortControllers.clear();
   }
@@ -181,7 +187,12 @@ export class NextEditLoggingService {
     };
   }
 
-  public handleAbort(completionId: string) {
+  public handleAbort(
+    completionId: string,
+    reason: CancellationReason = "unknown",
+  ) {
+    console.log(`NextEdit request aborted (reason: ${reason}, id: ${completionId.slice(0, 8)}...)`);
+
     // Clear any pending rejection timeout.
     if (this._logRejectionTimeouts.has(completionId)) {
       clearTimeout(this._logRejectionTimeouts.get(completionId));

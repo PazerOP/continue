@@ -684,7 +684,7 @@ export class Core {
       this.completionProvider.accept(msg.data.completionId);
     });
     on("autocomplete/cancel", async (msg) => {
-      this.completionProvider.cancel();
+      this.completionProvider.cancel("newRequest");
     });
 
     // Next Edit
@@ -761,7 +761,6 @@ export class Core {
     });
 
     on("nextEdit/queue/abort", async (msg) => {
-      console.log("nextEdit/queue/abort");
       const queue = PrefetchQueue.getInstance();
       queue.abort();
       return;

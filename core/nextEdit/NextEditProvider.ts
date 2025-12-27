@@ -15,6 +15,7 @@ import { AutocompleteCodeSnippet } from "../autocomplete/snippets/types.js";
 import { GetLspDefinitionsFunction } from "../autocomplete/types.js";
 import { getAst } from "../autocomplete/util/ast.js";
 import { AutocompleteDebouncer } from "../autocomplete/util/AutocompleteDebouncer.js";
+import { CancellationReason } from "../autocomplete/util/AutocompleteLoggingService.js";
 import AutocompleteLruCache from "../autocomplete/util/AutocompleteLruCache.js";
 import { HelperVars } from "../autocomplete/util/HelperVars.js";
 import { AutocompleteInput } from "../autocomplete/util/types.js";
@@ -183,8 +184,8 @@ export class NextEditProvider {
     }
   }
 
-  public cancel() {
-    this.loggingService.cancel();
+  public cancel(reason: CancellationReason = "unknown") {
+    this.loggingService.cancel(reason);
   }
 
   public accept(completionId: string) {

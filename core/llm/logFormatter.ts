@@ -397,7 +397,10 @@ export class LLMLogFormatter {
         this.logMessage(item, item.message);
         break;
       case "cancel":
-        this.logLines(item, "Cancelled");
+        this.logLines(
+          item,
+          item.reason ? `Cancelled (reason: ${item.reason})` : "Cancelled",
+        );
         this.logTokens(item);
         break;
       case "error":

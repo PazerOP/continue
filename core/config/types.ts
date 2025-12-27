@@ -471,6 +471,7 @@ declare global {
   
   export interface LLMInteractionCancel extends LLMInteractionEnd {
     kind: "cancel";
+    reason?: string;
   }
   
   export interface LLMInteractionError extends LLMInteractionEnd {
