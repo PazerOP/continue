@@ -724,7 +724,7 @@
     "ovsx": "^0.8.3",
     "rimraf": "^5.0.5",
     "typescript": "^5.6.3",
-    "vite": "^4.5.14",
+    "vite": "^8.0.16",
     "vscode-extension-tester": "^8.14.1"
   },
   "dependencies": {
@@ -775,7 +775,7 @@
     "vectordb": "0.4.20",
     "vitest": "^3.1.4",
     "vscode-languageclient": "^8.0.2",
-    "ws": "^8.13.0",
+    "ws": "^8.21.0",
     "yarn": "^1.22.21"
   },
   "overrides": {
