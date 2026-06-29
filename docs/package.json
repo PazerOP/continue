@@ -16,8 +16,8 @@
     "mintlify": "^4.2.3"
   },
   "dependencies": {
-    "@c15t/react": "^1.7.1",
-    "axios": "^1.13.2",
+    "@c15t/react": "^2.1.0",
+    "axios": "^1.18.1",
     "tar-fs": "^3.1.1"
   }
 }
